@@ -1,0 +1,39 @@
+spring:
+  application:
+    name: textindex
+  elasticsearch:
+    uris: ${ELASTICSEARCH_URIS:http://localhost:9200}
+    username: ${ELASTICSEARCH_USERNAME:}
+    password: ${ELASTICSEARCH_PASSWORD:}
+    connection-timeout: 5s
+    socket-timeout: 30s
+  datasource:
+    url: ${POSTGRES_URL:jdbc:postgresql://localhost:5434/textindex}
+    username: ${POSTGRES_USER:postgres}
+    password: ${POSTGRES_PASSWORD:postgres}
+  jpa:
+    hibernate:
+      ddl-auto: create
+    properties:
+      hibernate.jdbc.time_zone: UTC
+
+
+textindex:
+  elasticsearch:
+    index: ${TEXTINDEX_INDEX_NAME:texts}
+  compression:
+    level: 3                 # Zstd level 1-22; 3 is the default balance
+    min-size-bytes: 64       # texts shorter than this are stored uncompressed
+  projection:
+    core-pool-size: 4
+    max-pool-size: 16
+    queue-capacity: 500
+
+logging:
+  level:
+    io.joshuasalcedo.textindex: INFO
+    org.springframework.data.elasticsearch.client.WIRE: WARN
+
+
+
+

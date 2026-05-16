@@ -1,0 +1,31 @@
+{
+  "index": {
+    "number_of_shards": 1,
+    "number_of_replicas": 1,
+    "refresh_interval": "1s",
+    "max_shingle_diff": 3
+  },
+  "analysis": {
+    "filter": {
+      "shingle_2_3": {
+        "type": "shingle",
+        "min_shingle_size": 2,
+        "max_shingle_size": 3,
+        "output_unigrams": false
+      }
+    },
+    "analyzer": {
+      "default": {
+        "type": "standard"
+      },
+      "lower_tokens": {
+        "tokenizer": "standard",
+        "filter": ["lowercase"]
+      },
+      "lower_shingles": {
+        "tokenizer": "standard",
+        "filter": ["lowercase", "shingle_2_3"]
+      }
+    }
+  }
+}
