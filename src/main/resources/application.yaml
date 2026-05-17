@@ -8,7 +8,7 @@ spring:
     connection-timeout: 5s
     socket-timeout: 30s
   datasource:
-    url: jdbc:postgresql://localhost:5434/lexica}
+    url: jdbc:postgresql://localhost:5434/lexica
     username: postgres
     password: postgres
     hikari:
