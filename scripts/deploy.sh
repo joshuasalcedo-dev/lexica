@@ -11,10 +11,14 @@ set -euo pipefail
 
 NO_BUILD=0
 PULL=0
+RESET=0
+NO_CACHE=0
 for arg in "$@"; do
     case "$arg" in
         --no-build) NO_BUILD=1 ;;
         --pull)     PULL=1 ;;
+        --reset)    RESET=1; NO_CACHE=1 ;;   # full wipe + rebuild
+        --no-cache) NO_CACHE=1 ;;
         -h|--help)
             sed -n '2,12p' "$0"
             exit 0
@@ -54,14 +58,25 @@ else
 fi
 
 # --- bring up the stack -----------------------------------------------------
+if [ "$RESET" -eq 1 ]; then
+    info "Reset requested — bringing the stack down and wiping volumes"
+    docker compose down -v || true
+    ok "stack down, volumes wiped"
+fi
+
 if [ "$PULL" -eq 1 ]; then
     info "Pulling images"
     docker compose pull
 fi
 
 if [ "$NO_BUILD" -eq 0 ] && [ "$PULL" -eq 0 ]; then
-    info "Building app image"
-    docker compose build app
+    if [ "$NO_CACHE" -eq 1 ]; then
+        info "Building app image (--no-cache, this is slow)"
+        docker compose build --no-cache app
+    else
+        info "Building app image"
+        docker compose build app
+    fi
     ok "image built"
 fi
 

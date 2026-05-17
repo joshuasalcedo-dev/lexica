@@ -7,7 +7,6 @@ import { getClient } from '#/lib/api'
 import { configIsComplete, loadConfig, saveConfig } from '#/lib/config'
 import { useCrawler } from '#/lib/useCrawler'
 import { useDebounced } from '#/lib/useDebounced'
-import { useGlobalKeystrokes } from '#/lib/useGlobalKeystrokes'
 import { useTauriClipboardBridge } from '#/lib/useTauriClipboardBridge'
 import { useWebSocket } from '#/lib/useWebSocket'
 
@@ -91,15 +90,6 @@ function Home() {
   // File crawler bridge.
   const crawler = useCrawler()
 
-  // Global keystroke listener (system-wide; opt-in).
-  const keys = useGlobalKeystrokes()
-
-  // Suggestions for whichever prefix is "active" — global if enabled, else
-  // the capture textarea's debounced value.
-  const [globalSuggestions, setGlobalSuggestions] = useState<
-    Array<{ text: string; count: number }>
-  >([])
-
   // Live next-word suggestions while typing in the capture textarea.
   const [suggestions, setSuggestions] = useState<Array<{ text: string; count: number }>>(
     [],
@@ -127,37 +117,6 @@ function Home() {
     // each time the primitives change is correct and the omission is intentional.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedCapture, suggest.state])
-
-  // Separate socket for global suggestions so the two streams don't collide.
-  const debouncedGlobal = useDebounced(keys.prefix, 120)
-  const globalSuggest = useWebSocket(
-    '/ws/suggest',
-    (msg) => {
-      try {
-        const parsed = JSON.parse(msg)
-        if (Array.isArray(parsed.suggestions)) setGlobalSuggestions(parsed.suggestions)
-      } catch {
-        /* ignore */
-      }
-    },
-    { enabled: ready && keys.enabled },
-  )
-  useEffect(() => {
-    if (!keys.enabled || !debouncedGlobal.trim() || globalSuggest.state !== 'open') {
-      setGlobalSuggestions([])
-      return
-    }
-    globalSuggest.send(JSON.stringify({ prefix: debouncedGlobal, limit: 5 }))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debouncedGlobal, globalSuggest.state, keys.enabled])
-
-  // Tell Rust the current top suggestion so Tab can insert it system-wide.
-  const topSuggestionText = globalSuggestions[0]?.text
-  useEffect(() => {
-    if (!keys.enabled) return
-    keys.setPendingSuggestion(topSuggestionText ? keys.prefix + topSuggestionText : null)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [topSuggestionText, keys.enabled, keys.prefix])
 
   if (!ready) return <SettingsScreen config={config} onSave={(c) => setConfig(c)} />
 
