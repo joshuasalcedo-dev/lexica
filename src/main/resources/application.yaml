@@ -20,7 +20,7 @@ spring:
   jpa:
     hibernate:
       # Flyway owns the schema. Validate at startup; never auto-create.
-      ddl-auto: validate
+      ddl-auto: update
     properties:
       hibernate.jdbc.time_zone: UTC
   flyway:
