@@ -1,6 +1,6 @@
-package io.joshuasalcedo.textindex.query;
+package io.joshuasalcedo.lexica.query;
 
-import io.joshuasalcedo.textindex.compression.CompressionAlgorithm;
+import io.joshuasalcedo.lexica.compression.CompressionAlgorithm;
 
 import java.util.Arrays;
 import java.util.Objects;

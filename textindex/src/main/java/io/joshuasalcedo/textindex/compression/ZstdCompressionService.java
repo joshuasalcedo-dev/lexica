@@ -1,7 +1,7 @@
-package io.joshuasalcedo.textindex.compression;
+package io.joshuasalcedo.lexica.compression;
 
 import com.github.luben.zstd.Zstd;
-import io.joshuasalcedo.textindex.query.CompressedValue;
+import io.joshuasalcedo.lexica.query.CompressedValue;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;

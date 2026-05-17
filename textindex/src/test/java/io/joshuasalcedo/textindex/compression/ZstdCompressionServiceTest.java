@@ -1,6 +1,6 @@
-package io.joshuasalcedo.textindex.compression;
+package io.joshuasalcedo.lexica.compression;
 
-import io.joshuasalcedo.textindex.query.CompressedValue;
+import io.joshuasalcedo.lexica.query.CompressedValue;
 import org.junit.jupiter.api.Test;
 
 import java.util.stream.IntStream;

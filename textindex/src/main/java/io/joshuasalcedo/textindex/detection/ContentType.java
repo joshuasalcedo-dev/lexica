@@ -1,4 +1,4 @@
-package io.joshuasalcedo.textindex.detection;
+package io.joshuasalcedo.lexica.detection;
 
 /**
  * High-level content categories. Coarser than MIME type — what a search facet wants.

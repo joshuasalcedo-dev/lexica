@@ -1,6 +1,6 @@
 spring:
   application:
-    name: textindex
+    name: lexica
   elasticsearch:
     uris: ${ELASTICSEARCH_URIS:http://localhost:9200}
     username: ${ELASTICSEARCH_USERNAME:}
@@ -8,22 +8,23 @@ spring:
     connection-timeout: 5s
     socket-timeout: 30s
   datasource:
-    url: ${POSTGRES_URL:jdbc:postgresql://localhost:5434/textindex}
+    url: ${POSTGRES_URL:jdbc:postgresql://localhost:5434/lexica}
     username: ${POSTGRES_USER:postgres}
     password: ${POSTGRES_PASSWORD:postgres}
   jpa:
     hibernate:
-      ddl-auto: create
+      # Flyway owns the schema. Validate at startup; never auto-create.
+      ddl-auto: validate
     properties:
       hibernate.jdbc.time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
 
-
-textindex:
+lexica:
   elasticsearch:
-    index: ${TEXTINDEX_INDEX_NAME:texts}
-  compression:
-    level: 3                 # Zstd level 1-22; 3 is the default balance
-    min-size-bytes: 64       # texts shorter than this are stored uncompressed
+    index: ${LEXICA_INDEX_NAME:texts}
   projection:
     core-pool-size: 4
     max-pool-size: 16
@@ -31,9 +32,6 @@ textindex:
 
 logging:
   level:
-    io.joshuasalcedo.textindex: INFO
+    io.joshuasalcedo.lexica: INFO
     org.springframework.data.elasticsearch.client.WIRE: WARN
-
-
-
-
+    org.flywaydb: INFO

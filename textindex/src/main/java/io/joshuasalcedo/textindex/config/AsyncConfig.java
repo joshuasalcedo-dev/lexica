@@ -1,4 +1,4 @@
-package io.joshuasalcedo.textindex.config;
+package io.joshuasalcedo.lexica.config;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;

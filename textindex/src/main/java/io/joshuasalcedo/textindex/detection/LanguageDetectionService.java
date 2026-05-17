@@ -1,4 +1,4 @@
-package io.joshuasalcedo.textindex.detection;
+package io.joshuasalcedo.lexica.detection;
 
 import com.github.pemistahl.lingua.api.Language;
 import com.github.pemistahl.lingua.api.LanguageDetector;

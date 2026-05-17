@@ -1,7 +1,7 @@
-package io.joshuasalcedo.textindex.compression;
+package io.joshuasalcedo.lexica.compression;
 
 /**
- * Identifies the compression algorithm used for a {@link io.joshuasalcedo.textindex.query.CompressedValue}.
+ * Identifies the compression algorithm used for a {@link io.joshuasalcedo.lexica.query.CompressedValue}.
  * <p>
  * Stored alongside compressed bytes so the system can decompress data created by older
  * versions even after the default algorithm changes.

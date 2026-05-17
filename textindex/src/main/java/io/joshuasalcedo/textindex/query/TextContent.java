@@ -1,6 +1,6 @@
-package io.joshuasalcedo.textindex.query;
+package io.joshuasalcedo.lexica.query;
 
-import io.joshuasalcedo.textindex.id.TextId;
+import io.joshuasalcedo.lexica.id.TextId;
 
 import java.time.Instant;
 

@@ -1,4 +1,4 @@
-package io.joshuasalcedo.textindex.query;
+package io.joshuasalcedo.lexica.query;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

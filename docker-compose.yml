@@ -4,7 +4,7 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: textindex
+      POSTGRES_DB: lexica
     ports:
       - "5434:5432"
     volumes:
@@ -39,14 +39,19 @@ services:
       elasticsearch:
         condition: service_healthy
     environment:
-      POSTGRES_URL: jdbc:postgresql://postgres:5432/textindex
+      POSTGRES_URL: jdbc:postgresql://postgres:5432/lexica
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       ELASTICSEARCH_URIS: http://elasticsearch:9200
-      TEXTINDEX_INDEX_NAME: texts
+      LEXICA_INDEX_NAME: texts
+      LEXICA_API_KEY_FILE: /data/api-key.txt
+      # Set LEXICA_API_KEY here to skip the generated-file flow.
     ports:
       - "8080:8080"
+    volumes:
+      - appdata:/data
 
 volumes:
   pgdata:
   esdata:
+  appdata:

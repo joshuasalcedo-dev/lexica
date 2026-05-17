@@ -3,7 +3,9 @@
 
 param(
     [string]$BaseUrl = "http://localhost:8080",
-    [int]$ReadyTimeoutSeconds = 90
+    [int]$ReadyTimeoutSeconds = 90,
+    [string]$ApiKey = $env:LEXICA_API_KEY,
+    [string]$ApiKeyFile = "./data/api-key.txt"
 )
 
 $ErrorActionPreference = "Stop"
@@ -15,6 +17,23 @@ function Step($name) {
 
 function Pass($msg) { Write-Host "    [OK]   $msg" -ForegroundColor Green }
 function Fail($msg) { Write-Host "    [FAIL] $msg" -ForegroundColor Red; exit 1 }
+
+# --- resolve API key --------------------------------------------------------
+if (-not $ApiKey -or $ApiKey -eq "") {
+    if (Test-Path $ApiKeyFile) {
+        $ApiKey = (Get-Content $ApiKeyFile -Raw).Trim()
+    } else {
+        # Try to pull it out of the running container
+        try {
+            $ApiKey = (docker compose exec -T app cat /data/api-key.txt 2>$null | Out-String).Trim()
+        } catch {}
+    }
+}
+if (-not $ApiKey -or $ApiKey -eq "") {
+    Fail "Could not find API key. Set LEXICA_API_KEY env var, drop the key at ./data/api-key.txt, or run with the app container up."
+}
+$headers = @{ "X-API-Key" = $ApiKey }
+Write-Host "Using API key: $($ApiKey.Substring(0, [Math]::Min(8, $ApiKey.Length)))…" -ForegroundColor DarkGray
 
 # --- wait for readiness -----------------------------------------------------
 Step "Waiting for $BaseUrl to be ready"
@@ -32,14 +51,14 @@ Pass "App is responding"
 # --- 1. plain text POST -----------------------------------------------------
 Step "POST /texts (text/plain)"
 $plain = "The quick brown fox jumps over the lazy dog. The quick brown fox is fast."
-$r = Invoke-RestMethod -Method Post -Uri "$BaseUrl/texts" -ContentType "text/plain" -Body $plain -Headers @{ "X-Source-Type" = "MANUAL" }
+$r = Invoke-RestMethod -Method Post -Uri "$BaseUrl/texts" -ContentType "text/plain" -Body $plain -Headers ($headers + @{ "X-Source-Type" = "MANUAL" })
 $plainId = $r.id
 if (-not $plainId) { Fail "no id in response" }
 Pass "id=$plainId source=$($r.source.type) size=$($r.sizeBytes)"
 
 # --- 2. JSON string POST ----------------------------------------------------
 Step "POST /texts (application/json string)"
-$r = Invoke-RestMethod -Method Post -Uri "$BaseUrl/texts" -ContentType "application/json" -Body '"hello from json"' -Headers @{ "X-Source-Type" = "CLIPBOARD"; "X-Source-Name" = "smoke-test" }
+$r = Invoke-RestMethod -Method Post -Uri "$BaseUrl/texts" -ContentType "application/json" -Body '"hello from json"' -Headers ($headers + @{ "X-Source-Type" = "CLIPBOARD"; "X-Source-Name" = "smoke-test" })
 Pass "id=$($r.id) source=$($r.source.type):$($r.source.name)"
 
 # --- 3. Code sample so SOURCE_CODE classification kicks in ------------------
@@ -51,13 +70,13 @@ public class Hello {
     }
 }
 '@
-$r = Invoke-RestMethod -Method Post -Uri "$BaseUrl/texts" -ContentType "text/plain" -Body $java
+$r = Invoke-RestMethod -Method Post -Uri "$BaseUrl/texts" -ContentType "text/plain" -Body $java -Headers $headers
 Pass "id=$($r.id) — check /texts/graph/programming-languages later"
 
 # --- 4. Batch ---------------------------------------------------------------
 Step "POST /texts/batch"
 $batchBody = '["first batch entry","second batch entry","third batch entry with the quick brown fox"]'
-$r = Invoke-RestMethod -Method Post -Uri "$BaseUrl/texts/batch" -ContentType "application/json" -Body $batchBody
+$r = Invoke-RestMethod -Method Post -Uri "$BaseUrl/texts/batch" -ContentType "application/json" -Body $batchBody -Headers $headers
 Pass "batch size=$($r.Count)"
 
 # --- 5. File upload ---------------------------------------------------------
@@ -65,8 +84,7 @@ Step "POST /texts/upload"
 $tmpFile = New-TemporaryFile
 Set-Content -Path $tmpFile -Value "Uploaded file content. Hello hello hello world." -Encoding UTF8
 try {
-    # PowerShell 7+ has -Form for multipart
-    $r = Invoke-RestMethod -Method Post -Uri "$BaseUrl/texts/upload" -Form @{ file = Get-Item $tmpFile }
+    $r = Invoke-RestMethod -Method Post -Uri "$BaseUrl/texts/upload" -Form @{ file = Get-Item $tmpFile } -Headers $headers
     Pass "id=$($r.id) source=$($r.source.type):$($r.source.name)"
 } catch {
     Write-Host "    (skipped: $($_.Exception.Message))" -ForegroundColor Yellow
@@ -82,7 +100,7 @@ $call = @{
     headers = @{ "Accept" = "application/json" }
 } | ConvertTo-Json
 try {
-    $r = Invoke-RestMethod -Method Post -Uri "$BaseUrl/api-calls" -ContentType "application/json" -Body $call -TimeoutSec 15
+    $r = Invoke-RestMethod -Method Post -Uri "$BaseUrl/api-calls" -ContentType "application/json" -Body $call -Headers $headers -TimeoutSec 15
     if ($r.ok) { Pass "ok=$($r.ok) status=$($r.status) textId=$($r.text.id) source=$($r.text.source.type)" }
     else { Write-Host "    (upstream failed: $($r.message))" -ForegroundColor Yellow }
 } catch {
@@ -91,12 +109,12 @@ try {
 
 # --- 7. Get single ----------------------------------------------------------
 Step "GET /texts/{id}"
-$r = Invoke-RestMethod -Method Get -Uri "$BaseUrl/texts/$plainId"
+$r = Invoke-RestMethod -Method Get -Uri "$BaseUrl/texts/$plainId" -Headers $headers
 Pass "fetched id=$($r.id) hash=$($r.hash.Substring(0,12))..."
 
 # --- 8. List ----------------------------------------------------------------
 Step "GET /texts?size=5"
-$r = Invoke-RestMethod -Method Get -Uri "$BaseUrl/texts?size=5"
+$r = Invoke-RestMethod -Method Get -Uri "$BaseUrl/texts?size=5" -Headers $headers
 Pass "total=$($r.totalElements) on this page=$($r.content.Count)"
 
 # --- 9. Give ES a moment to refresh, then hit graph endpoints ---------------
@@ -113,7 +131,7 @@ Start-Sleep -Seconds 3
 function TryGet($name, $url) {
     Step $name
     try {
-        $r = Invoke-RestMethod -Method Get -Uri $url -TimeoutSec 10
+        $r = Invoke-RestMethod -Method Get -Uri $url -Headers $headers -TimeoutSec 10
         return $r
     } catch {
         $resp = $_.Exception.Response

@@ -1,6 +1,6 @@
-package io.joshuasalcedo.textindex.compression;
+package io.joshuasalcedo.lexica.compression;
 
-import io.joshuasalcedo.textindex.query.CompressedValue;
+import io.joshuasalcedo.lexica.query.CompressedValue;
 
 /**
  * Domain service for compressing and decompressing text content.

@@ -1,7 +1,7 @@
-package io.joshuasalcedo.textindex.query;
+package io.joshuasalcedo.lexica.query;
 
-import io.joshuasalcedo.textindex.compression.CompressionService;
-import io.joshuasalcedo.textindex.id.TextId;
+import io.joshuasalcedo.lexica.compression.CompressionService;
+import io.joshuasalcedo.lexica.id.TextId;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;

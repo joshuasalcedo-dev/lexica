@@ -1,6 +1,6 @@
-package io.joshuasalcedo.textindex.projection;
+package io.joshuasalcedo.lexica.projection;
 
-import io.joshuasalcedo.textindex.id.TextCreatedEvent;
+import io.joshuasalcedo.lexica.id.TextCreatedEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;

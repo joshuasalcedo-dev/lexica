@@ -1,4 +1,4 @@
-package io.joshuasalcedo.textindex.compression;
+package io.joshuasalcedo.lexica.compression;
 
 /**
  * Thrown when a compression or decompression operation fails.

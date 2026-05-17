@@ -1,13 +1,13 @@
-package io.joshuasalcedo.textindex.projection;
+package io.joshuasalcedo.lexica.projection;
 
-import io.joshuasalcedo.textindex.compression.CompressionException;
-import io.joshuasalcedo.textindex.compression.CompressionService;
-import io.joshuasalcedo.textindex.detection.ContentTypeDetectionService;
-import io.joshuasalcedo.textindex.detection.LanguageDetectionService;
-import io.joshuasalcedo.textindex.id.TextCreatedEvent;
-import io.joshuasalcedo.textindex.query.CompressedValue;
-import io.joshuasalcedo.textindex.query.TextValue;
-import io.joshuasalcedo.textindex.query.TextValueRepository;
+import io.joshuasalcedo.lexica.compression.CompressionException;
+import io.joshuasalcedo.lexica.compression.CompressionService;
+import io.joshuasalcedo.lexica.detection.ContentTypeDetectionService;
+import io.joshuasalcedo.lexica.detection.LanguageDetectionService;
+import io.joshuasalcedo.lexica.id.TextCreatedEvent;
+import io.joshuasalcedo.lexica.query.CompressedValue;
+import io.joshuasalcedo.lexica.query.TextValue;
+import io.joshuasalcedo.lexica.query.TextValueRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Async;

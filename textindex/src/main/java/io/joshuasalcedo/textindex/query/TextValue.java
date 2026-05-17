@@ -1,7 +1,7 @@
-package io.joshuasalcedo.textindex.query;
+package io.joshuasalcedo.lexica.query;
 
-import io.joshuasalcedo.textindex.compression.CompressionAlgorithm;
-import io.joshuasalcedo.textindex.id.TextId;
+import io.joshuasalcedo.lexica.compression.CompressionAlgorithm;
+import io.joshuasalcedo.lexica.id.TextId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.Version;
 import org.springframework.data.elasticsearch.annotations.Document;

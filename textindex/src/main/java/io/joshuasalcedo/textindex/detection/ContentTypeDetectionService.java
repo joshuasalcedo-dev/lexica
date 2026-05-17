@@ -1,4 +1,4 @@
-package io.joshuasalcedo.textindex.detection;
+package io.joshuasalcedo.lexica.detection;
 
 import org.springframework.stereotype.Service;
 
