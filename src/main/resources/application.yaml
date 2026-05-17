@@ -11,6 +11,12 @@ spring:
     url: ${POSTGRES_URL:jdbc:postgresql://localhost:5434/lexica}
     username: ${POSTGRES_USER:postgres}
     password: ${POSTGRES_PASSWORD:postgres}
+    hikari:
+      # Retry obtaining the very first connection for up to 60s before
+      # giving up — covers the rare case where Postgres healthcheck flips
+      # green a few seconds before it actually accepts traffic.
+      initialization-fail-timeout: 60000
+      connection-timeout: 10000
   jpa:
     hibernate:
       # Flyway owns the schema. Validate at startup; never auto-create.

@@ -10,10 +10,13 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
-      interval: 5s
+      # -d <db> means the check fails until the named database exists AND
+      # accepts connections. Survives the first-time init race.
+      test: ["CMD-SHELL", "pg_isready -U postgres -d lexica"]
+      interval: 3s
       timeout: 3s
-      retries: 20
+      retries: 30
+      start_period: 10s
 
   elasticsearch:
     image: docker.elastic.co/elasticsearch/elasticsearch:9.2.0

@@ -473,14 +473,20 @@ fn spawn_focus_poller(app: AppHandle) {
 
 #[cfg(target_os = "windows")]
 fn is_editable_element(el: &uiautomation::UIElement) -> bool {
-    // ControlType::Edit covers native text boxes, browser text inputs,
-    // ChatGPT/Discord/Slack message composers, etc. ControlType::Document
-    // covers Word, VSCode editing surface, and the like.
-    use uiautomation::types::ControlType;
-    matches!(
-        el.get_control_type().ok(),
-        Some(ControlType::Edit) | Some(ControlType::Document)
-    )
+    // The numeric UIA control type IDs are stable across crate versions —
+    // 50004 = UIA_EditControlTypeId, 50030 = UIA_DocumentControlTypeId.
+    // Together they cover native text boxes, browser inputs, Electron message
+    // composers, Word, VSCode, etc. We compare against the i32 directly so we
+    // don't depend on the crate's exact ControlType enum location.
+    const EDIT: i32 = 50004;
+    const DOCUMENT: i32 = 50030;
+    el.get_control_type()
+        .ok()
+        .map(|ct| {
+            let id = ct as i32;
+            id == EDIT || id == DOCUMENT
+        })
+        .unwrap_or(false)
 }
 
 #[cfg(not(target_os = "windows"))]

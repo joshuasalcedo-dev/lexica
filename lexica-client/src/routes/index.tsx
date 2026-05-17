@@ -123,7 +123,10 @@ function Home() {
       return
     }
     suggest.send(JSON.stringify({ prefix: debouncedCapture, limit: 5 }))
-  }, [debouncedCapture, suggest.state, suggest])
+    // suggest.send is unstable across renders; calling the latest closure
+    // each time the primitives change is correct and the omission is intentional.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debouncedCapture, suggest.state])
 
   // Separate socket for global suggestions so the two streams don't collide.
   const debouncedGlobal = useDebounced(keys.prefix, 120)
@@ -145,14 +148,16 @@ function Home() {
       return
     }
     globalSuggest.send(JSON.stringify({ prefix: debouncedGlobal, limit: 5 }))
-  }, [debouncedGlobal, globalSuggest.state, globalSuggest, keys.enabled])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debouncedGlobal, globalSuggest.state, keys.enabled])
 
   // Tell Rust the current top suggestion so Tab can insert it system-wide.
+  const topSuggestionText = globalSuggestions[0]?.text
   useEffect(() => {
     if (!keys.enabled) return
-    const top = globalSuggestions[0]
-    keys.setPendingSuggestion(top ? keys.prefix + top.text : null)
-  }, [globalSuggestions, keys.enabled, keys.prefix, keys])
+    keys.setPendingSuggestion(topSuggestionText ? keys.prefix + topSuggestionText : null)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [topSuggestionText, keys.enabled, keys.prefix])
 
   if (!ready) return <SettingsScreen config={config} onSave={(c) => setConfig(c)} />
 
